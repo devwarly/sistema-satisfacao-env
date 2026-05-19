@@ -1,62 +1,87 @@
 <?php
-try {
-    $host = getenv('DB_HOST') ?: 'mysql';
-    $db = getenv('DB_NAME') ?: 'sistema_curso';
-    $user = getenv('DB_USER') ?: 'user';
-    $pass = getenv('DB_PASS') ?: 'SenhaUser@123';
 
+try {
+
+    $host = getenv('DB_HOST') ?: 'mysql';
+    $db   = getenv('DB_NAME') ?: 'sistema_curso';
+    $user = getenv('DB_USER') ?: 'user';
+    $pass = getenv('DB_PASS') ?: 'Conect54#$';
 
     $pdo = new PDO(
-        "mysql:host=$host;dbname=$db",
+        "mysql:host=$host;dbname=$db;charset=utf8mb4",
         $user,
         $pass
     );
 
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    //echo "Conectado com Sucesso!!! <br>";
+
+    $GLOBALS['pdo'] = $pdo;
+
 } catch (PDOException $e) {
-    echo "Erro de Conexão <br>" . $e->getMessage();;
+
+    die("Erro de Conexão: " . $e->getMessage());
+
 }
 
-//Função Inserir os Dados no Banco
+
+// Inserir
 function Inserir($escolha)
 {
-    $pdo = $GLOBALS["pdo"];
-    $data = new DateTime('now', new DateTimeZone('America/Araguaina'));
-    $sql = $pdo->prepare("INSERT INTO avaliacao VALUES (null,?,?)");
-    $sql->execute(array($escolha, $data->format('Y-m-d H:i:s')));
+    $pdo = $GLOBALS['pdo'];
+
+    $data = new DateTime(
+        'now',
+        new DateTimeZone('America/Araguaina')
+    );
+
+    $sql = $pdo->prepare(
+        "INSERT INTO avaliacao VALUES (null, ?, ?)"
+    );
+
+    $sql->execute([
+        $escolha,
+        $data->format('Y-m-d H:i:s')
+    ]);
 }
 
-//Função Consultar do Banco
+
+// Consultar
 function Consultar($opcao)
 {
-    $pdo = $GLOBALS["pdo"];
-    $sql = $pdo->prepare("SELECT COUNT(*) FROM avaliacao WHERE escolha = ?");
-    $sql->execute(array($opcao));
-    $retorno = $sql->fetchAll();
+    $pdo = $GLOBALS['pdo'];
 
-    foreach ($retorno as $key => $value) {
-        echo $value['COUNT(*)'];
-    }
+    $sql = $pdo->prepare(
+        "SELECT COUNT(*) as total
+         FROM avaliacao
+         WHERE escolha = ?"
+    );
+
+    $sql->execute([$opcao]);
+
+    $retorno = $sql->fetch();
+
+    echo $retorno['total'];
 }
 
-//Função que verifica o login no Banco
+
+// Verificar Login
 function Verificar($usuario, $senha)
 {
-    $pdo = $GLOBALS["pdo"];
+    $pdo = $GLOBALS['pdo'];
 
-    $sql = $pdo->prepare("SELECT COUNT(*) FROM login_usuario WHERE usuario = ? and senha = md5(?)");
-    $sql->execute(array($usuario, $senha));
+    $sql = $pdo->prepare(
+        "SELECT COUNT(*) as total
+         FROM login_usuario
+         WHERE usuario = ?
+         AND senha = md5(?)"
+    );
 
-    $consulta = $sql->fetchAll();
+    $sql->execute([
+        $usuario,
+        $senha
+    ]);
 
-    foreach ($consulta as $key => $value) {
-        $retorno = $value['COUNT(*)'];
-    }
+    $consulta = $sql->fetch();
 
-    return $retorno;
-
+    return $consulta['total'];
 }
-
-
-?>

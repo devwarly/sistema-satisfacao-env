@@ -1,12 +1,11 @@
 services:
   app:
     build: .
-    # image: php:8.2-apache
     restart: always
     volumes:
-      - ./app:/var/www/html
+      - ./app:/var/www/html:Z
     ports:
-      - "8081:80"
+      - "9091:80"
     depends_on:
       - mysql
     networks:
@@ -19,7 +18,9 @@ services:
       - .env
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./mysql-init:/docker-entrypoint-initdb.d
+      - ./mysql-init:/docker-entrypoint-initdb.d:Z
+    ports:
+      - "3307:3306"
     networks:
       - rede_geral
 
@@ -29,7 +30,7 @@ services:
     environment:
       PMA_HOST: mysql
     ports:
-      - "127.0.0.1:8080:80"
+      - "9092:80"
     depends_on:
       - mysql
     networks:
